@@ -43,6 +43,8 @@ cd devin-todo-management-skill
 
 Once installed, the agent uses the skill automatically: every `todo_write` is mirrored to disk, plans are written through `taskctl.py`, and state is re-injected after compaction. See [`durable-todos/SKILL.md`](durable-todos/SKILL.md) for the full format reference.
 
+> **Mid-session install:** lifecycle hooks bind at session start, so a session that was already running when the hooks were added will not auto-mirror. In that case the agent falls back to manual mode — `todo_sync.py record` appends the same event by hand (deduplicated, safe alongside live hooks). See the "Manual mode" section of SKILL.md.
+
 Manual inspection:
 
 ```bash

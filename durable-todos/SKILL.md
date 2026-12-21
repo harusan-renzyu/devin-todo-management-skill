@@ -79,6 +79,30 @@ tail -1 ~/.config/devin/todos/<session>.jsonl | jq '.todos'
 grep -i keyword ~/.config/devin/todos/<session>.jsonl
 ```
 
+## Manual mode — sessions where hooks are not loaded
+
+Lifecycle hooks bind at session start. If this skill (or the hooks) was
+installed **mid-session**, the PostToolUse mirror is NOT active: the
+`.jsonl` will not update by itself. Detect it once — after your first
+`todo_write`, check whether `~/.config/devin/todos/<session>.jsonl` was
+just created/updated. If not, append events manually after **every**
+`todo_write`:
+
+```bash
+python3 ~/.config/devin/skills/durable-todos/scripts/todo_sync.py record \
+  --todos '[{"content":"...","status":"..."}, ...]'
+```
+
+- Pass the same todos array you gave `todo_write` (JSON array of
+  `{"content","status"}`). Session id is auto-detected from the newest
+  transcript; add `--session <id>` to override.
+- The recorder **skips events identical to the last one**, so it is safe
+  to keep running it even if the hook turns out to be active — no
+  duplicates are written. Once you confirm the file updates by itself,
+  you can stop calling `record` for that session.
+- `todo_query.py` and `taskctl.py` work without hooks — they only read
+  files. With no session argument they use the newest log/plan.
+
 ## Recovery
 
 `SessionStart`/`PostCompaction` hooks re-inject the last event's todos plus
